@@ -3,6 +3,8 @@
 
 @theme {
   --font-poster: "Big Shoulders Display", Impact, ui-sans-serif, sans-serif;
+  --font-wordmark: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-fraunces: "Fraunces", "Instrument Serif", Georgia, serif;
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Instrument Serif", "Fraunces", Georgia, "Times New Roman", serif;
   --font-instrument: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -61,6 +63,16 @@ h1, h2, .font-display {
   font-weight: 800;
 }
 
+.font-wordmark {
+  font-family: var(--font-wordmark);
+  font-optical-sizing: auto;
+}
+
+.font-fraunces {
+  font-family: var(--font-fraunces);
+  font-optical-sizing: auto;
+}
+
 .font-instrument {
   font-family: var(--font-instrument);
 }
@@ -113,10 +125,12 @@ h1, h2, .font-display {
     border-color 200ms var(--ease-editorial);
 }
 
-.editorial-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-editorial-hover);
-  border-color: rgba(17, 17, 17, 0.22);
+@media (hover: hover) {
+  .editorial-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-editorial-hover);
+    border-color: rgba(17, 17, 17, 0.22);
+  }
 }
 
 /* Compositor-only marquee track */
@@ -176,6 +190,15 @@ h1, h2, .font-display {
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+.dark-autofill:-webkit-autofill,
+.dark-autofill:-webkit-autofill:hover,
+.dark-autofill:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #121212 inset;
+  -webkit-text-fill-color: #FAF7F2;
+  caret-color: #FAF7F2;
+  transition: background-color 9999s ease-out 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {

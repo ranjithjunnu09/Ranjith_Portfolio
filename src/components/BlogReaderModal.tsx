@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { X, Heart, Share2, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Heart, Share2, X } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { BlogPost, Comment } from '../types';
@@ -9,17 +9,22 @@ import { EASE_EDITORIAL } from './MotionReveal';
 
 interface BlogReaderModalProps {
   post: BlogPost | null;
+  posts?: BlogPost[];
   darkMode?: boolean;
+  onSelectPost?: (post: BlogPost) => void;
   onClose: () => void;
   onLikePost: (postId: string) => void;
 }
 
 export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
   post,
+  posts = [],
   darkMode = false,
+  onSelectPost,
   onClose,
   onLikePost,
 }) => {
+  const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const [hasLiked, setHasLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(post?.likes || 0);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -28,21 +33,51 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
   const [newCommentName, setNewCommentName] = useState('');
   const [newCommentText, setNewCommentText] = useState('');
 
+  const { currentIndex, canStep, prevPost, nextPost } = useMemo(() => {
+    if (!post || posts.length <= 1 || !onSelectPost) {
+      return { currentIndex: -1, canStep: false, prevPost: null, nextPost: null };
+    }
+    const idx = posts.findIndex((p) => p.id === post.id);
+    if (idx === -1) {
+      return { currentIndex: -1, canStep: false, prevPost: null, nextPost: null };
+    }
+    const prev = posts[(idx - 1 + posts.length) % posts.length];
+    const next = posts[(idx + 1) % posts.length];
+    return { currentIndex: idx, canStep: true, prevPost: prev, nextPost: next };
+  }, [post, posts, onSelectPost]);
+
+  const stepPost = (delta: -1 | 1) => {
+    if (!canStep || !onSelectPost || posts.length <= 1) return;
+    const nextIndex = (currentIndex + delta + posts.length) % posts.length;
+    onSelectPost(posts[nextIndex]);
+  };
+
   useEffect(() => {
     if (!post) return;
     setHasLiked(false);
     setLikesCount(post.likes);
     setComments([]);
+    scrollBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [post?.id]);
 
   useEffect(() => {
     if (!post) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' && canStep) {
+        stepPost(1);
+      } else if (e.key === 'ArrowLeft' && canStep) {
+        stepPost(-1);
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [post, onClose]);
+  }, [post, canStep, currentIndex, posts, onClose]);
 
   const handleLike = () => {
     if (post && !hasLiked) {
@@ -97,19 +132,53 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar */}
-            <div className="px-6 py-4 border-b border-[#111111]/10 bg-[#F7F3EB]/94 flex items-center justify-between sticky top-0 z-10 backdrop-blur-xl">
+            <div className="px-6 py-4 border-b border-[#111111]/10 bg-[#F7F3EB]/94 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10 backdrop-blur-xl">
               <div className="flex items-center gap-2 text-xs font-mono text-[#111111]/60">
+                {canStep && (
+                  <>
+                    <span className="font-bold text-[#111111] tabular-nums">
+                      {String(currentIndex + 1).padStart(2, '0')} /{' '}
+                      {String(posts.length).padStart(2, '0')}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                  </>
+                )}
                 <span className="font-semibold text-[#D95D39]">{post.category}</span>
                 <span aria-hidden="true">·</span>
                 <span>{post.readTime}</span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                {canStep && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => stepPost(-1)}
+                      id="btn-prev-article"
+                      aria-label="Previous essay"
+                      title="Previous essay"
+                      className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/75 hover:border-[#111111] hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stepPost(1)}
+                      id="btn-next-article"
+                      aria-label="Next essay"
+                      title="Next essay"
+                      className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/75 hover:border-[#111111] hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+
                 <button
                   type="button"
                   onClick={handleLike}
                   id="btn-like-article"
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border transition-colors ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums border transition-colors cursor-pointer ${
                     hasLiked
                       ? 'bg-[#D95D39]/12 text-[#D95D39] border-[#D95D39]/40'
                       : 'bg-[#FFFDF9] border-[#111111]/14 text-[#111111]/75 hover:border-[#D95D39]'
@@ -123,7 +192,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
                   type="button"
                   onClick={handleShare}
                   id="btn-share-article"
-                  className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/70 hover:border-[#D95D39] hover:text-[#D95D39] transition-colors"
+                  className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/70 hover:border-[#D95D39] hover:text-[#D95D39] transition-colors cursor-pointer"
                   title="Copy article link"
                   aria-label="Copy article link"
                 >
@@ -135,7 +204,7 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
                   onClick={onClose}
                   id="btn-close-blog-reader"
                   aria-label="Close article"
-                  className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/65 hover:text-[#111111] hover:border-[#111111]/30 transition-colors"
+                  className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/65 hover:text-[#111111] hover:border-[#111111]/30 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -143,7 +212,10 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
             </div>
 
             {/* Article Body */}
-            <div className="p-6 sm:p-10 max-h-[78vh] overflow-y-auto space-y-8 bg-[#FFFDF9]/96">
+            <div
+              ref={scrollBodyRef}
+              className="p-6 sm:p-10 max-h-[78vh] overflow-y-auto space-y-8 bg-[#FFFDF9]/96"
+            >
               <div className="space-y-4">
                 <h1 className="font-serif-editorial text-3xl sm:text-4xl font-normal tracking-tight leading-[1.12] text-[#111111]">
                   {post.title}
@@ -293,6 +365,39 @@ export const BlogReaderModal: React.FC<BlogReaderModalProps> = ({
                   </React.Fragment>
                 ))}
               </div>
+
+              {/* Previous / Next Essay Switcher */}
+              {canStep && prevPost && nextPost && (
+                <div className="pt-6 border-t border-[#111111]/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <button
+                    type="button"
+                    onClick={() => stepPost(-1)}
+                    className="group text-left p-4 rounded-xl border border-[#111111]/10 bg-[#F7F3EB]/65 hover:border-[#D95D39]/50 hover:bg-[#F7F3EB] transition-colors cursor-pointer space-y-1"
+                  >
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#111111]/55 group-hover:text-[#D95D39] transition-colors">
+                      <ArrowLeft className="w-3 h-3" />
+                      <span>Previous essay</span>
+                    </span>
+                    <p className="font-serif-editorial text-base text-[#111111] line-clamp-1">
+                      {prevPost.title}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => stepPost(1)}
+                    className="group text-left sm:text-right p-4 rounded-xl border border-[#111111]/10 bg-[#F7F3EB]/65 hover:border-[#D95D39]/50 hover:bg-[#F7F3EB] transition-colors cursor-pointer space-y-1"
+                  >
+                    <span className="inline-flex items-center sm:justify-end gap-1.5 font-mono text-[11px] text-[#111111]/55 group-hover:text-[#D95D39] transition-colors w-full">
+                      <span>Next essay</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </span>
+                    <p className="font-serif-editorial text-base text-[#111111] line-clamp-1">
+                      {nextPost.title}
+                    </p>
+                  </button>
+                </div>
+              )}
 
               {/* Reader Notes */}
               <div className="pt-8 border-t border-[#111111]/10 space-y-6">

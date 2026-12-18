@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 export type WorkbenchMode = 'text' | 'vision' | 'json';
@@ -65,6 +65,150 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const [workbenchMode, setWorkbenchMode] = useState<WorkbenchMode>('text');
+  const [activeCycleStep, setActiveCycleStep] = useState(0);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    if (
+      projectId !== 'gh-autonomous-analyst-agent' &&
+      projectId !== 'gh-agentic-ai-market-analyst' &&
+      projectId !== 'gh-ai-rag-agent'
+    ) {
+      return;
+    }
+    const interval = window.setInterval(
+      () => setActiveCycleStep((prev) => (prev + 1) % 4),
+      hovered ? 950 : 1700
+    );
+    return () => window.clearInterval(interval);
+  }, [projectId, hovered, prefersReducedMotion]);
+
+  // 0. OPPORA.AI — PRODUCTION QWEN3-8B + CRAG ENGINE (#111111)
+  if (projectId === 'gh-oppora-rag') {
+    return (
+      <div className="relative w-full h-[210px] rounded-xl bg-[#161616] border border-white/10 p-4 flex flex-col justify-between overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-25 pointer-events-none"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(229,154,56,0.22) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }}
+        />
+        <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#FAF7F2]/60">
+          <span>PROD • CRAG + vLLM</span>
+          <span className="text-[#E59A38] font-semibold">1.2s AVG LATENCY</span>
+        </div>
+
+        <div className="relative z-10 my-auto">
+          <svg viewBox="0 0 360 124" fill="none" className="w-full h-auto overflow-visible">
+            {/* Connector Lines */}
+            <path
+              d="M 96 62 L 130 62"
+              stroke={hovered ? '#E59A38' : 'rgba(229,154,56,0.55)'}
+              strokeWidth={hovered ? '2.1' : '1.5'}
+              className="transition-all duration-300"
+            />
+            <path
+              d="M 228 62 L 262 62"
+              stroke={hovered ? '#7DD3FC' : 'rgba(125,211,252,0.55)'}
+              strokeWidth={hovered ? '2.1' : '1.5'}
+              className="transition-all duration-300"
+            />
+
+            {/* Animated Signal Packets */}
+            {!prefersReducedMotion && (
+              <>
+                <motion.circle
+                  r="3.2"
+                  fill="#E59A38"
+                  animate={{ cx: [96, 130], cy: [62, 62], opacity: [0, 1, 0] }}
+                  transition={{ duration: hovered ? 0.9 : 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                />
+                <motion.circle
+                  r="3.2"
+                  fill="#7DD3FC"
+                  animate={{ cx: [228, 262], cy: [62, 62], opacity: [0, 1, 0] }}
+                  transition={{ duration: hovered ? 0.9 : 1.5, delay: 0.55, repeat: Infinity, ease: 'easeInOut' }}
+                />
+              </>
+            )}
+
+            {/* Node 1: E5 + Qdrant */}
+            <rect
+              x="6"
+              y="28"
+              width="90"
+              height="68"
+              rx="10"
+              fill="#111111"
+              stroke={hovered ? 'rgba(229,154,56,0.85)' : 'rgba(255,255,255,0.18)'}
+              strokeWidth="1.2"
+            />
+            <text x="51" y="48" textAnchor="middle" fill="#E59A38" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+              QDRANT HNSW
+            </text>
+            <text x="51" y="65" textAnchor="middle" fill="#FAF7F2" fontSize="9.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
+              e5-large-v2
+            </text>
+            <text x="51" y="81" textAnchor="middle" fill="rgba(250,247,242,0.5)" fontSize="7.4" fontFamily="JetBrains Mono, monospace">
+              1024-dim Top-K
+            </text>
+
+            {/* Node 2: Zero-LLM CRAG Gate */}
+            <rect
+              x="130"
+              y="22"
+              width="98"
+              height="80"
+              rx="11"
+              fill={hovered ? '#231914' : '#181412'}
+              stroke={hovered ? '#D95D39' : 'rgba(217,93,57,0.65)'}
+              strokeWidth="1.5"
+            />
+            <text x="179" y="43" textAnchor="middle" fill="#D95D39" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+              CRAG GATE
+            </text>
+            <text x="179" y="61" textAnchor="middle" fill="#FAF7F2" fontSize="9.8" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+              Heuristic Scorer
+            </text>
+            <text x="179" y="77" textAnchor="middle" fill="#34D399" fontSize="8" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+              2ms · ≥0.55 Pass
+            </text>
+            <text x="179" y="91" textAnchor="middle" fill="rgba(250,247,242,0.48)" fontSize="7.2" fontFamily="JetBrains Mono, monospace">
+              92% Judge Match
+            </text>
+
+            {/* Node 3: Qwen3-8B vLLM */}
+            <rect
+              x="262"
+              y="28"
+              width="92"
+              height="68"
+              rx="10"
+              fill="#111111"
+              stroke={hovered ? '#7DD3FC' : 'rgba(125,211,252,0.45)'}
+              strokeWidth="1.2"
+            />
+            <text x="308" y="48" textAnchor="middle" fill="#7DD3FC" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+              QLoRA r=64
+            </text>
+            <text x="308" y="65" textAnchor="middle" fill="#FAF7F2" fontSize="9.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
+              Qwen3-8B
+            </text>
+            <text x="308" y="81" textAnchor="middle" fill="rgba(250,247,242,0.5)" fontSize="7.4" fontFamily="JetBrains Mono, monospace">
+              vLLM · val 0.053
+            </text>
+          </svg>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-[#FAF7F2]/45">
+          <span>200+ DEEPEVAL TEST CASES</span>
+          <span>GUARDRAILS ACTIVE</span>
+        </div>
+      </div>
+    );
+  }
 
   // 1. READFUSION — MULTIMODAL RAG (#111111)
   if (projectId === 'gh-readfusion') {
@@ -79,10 +223,10 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
           }}
         />
         <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#FAF7F2]/55">
-          <span>FIG. 01 • MULTIMODAL FLOW</span>
+          <span>FIG. 02 • MULTIMODAL FLOW</span>
           <span className="inline-flex items-center gap-1.5 text-[#E59A38]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E59A38] animate-pulse" />
-            <span>LIVE</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E59A38]" />
+            <span>GROUNDED</span>
           </span>
         </div>
 
@@ -167,13 +311,13 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
 
         <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-[#FAF7F2]/45">
           <span>STREAMLIT • GEMINI VISION</span>
-          <span>GROUNDED OUTPUT</span>
+          <span>INLINE PAGE CITATIONS</span>
         </div>
       </div>
     );
   }
 
-  // 2. AUTONOMOUS ANALYST AGENT (LangGraph State-Machine)
+  // 2. AUTONOMOUS ANALYST AGENT (LangGraph State-Machine with Live Step Cycling)
   if (projectId === 'gh-autonomous-analyst-agent') {
     const steps = ['Ingest Data', 'Plan & Reason', 'FastAPI Tool Call', 'Verified Report'];
     return (
@@ -188,27 +332,27 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
           }}
         />
         <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.12em] text-[#111111]/55">
-          <span>FIG. 02 • STATE MACHINE</span>
+          <span>FIG. 03 • STATE MACHINE</span>
           <span className="text-[#D95D39] font-semibold">LANGGRAPH</span>
         </div>
 
         <div className="relative z-10 grid grid-cols-2 gap-2.5 my-auto">
           {steps.map((step, idx) => {
-            const isActive = idx === 1 || idx === 2;
+            const isActive = activeCycleStep === idx;
             return (
               <div
                 key={step}
-                className={`rounded-lg px-3 py-2.5 border transition-colors ${
+                className={`rounded-lg px-3 py-2.5 border transition-all duration-300 ${
                   isActive
-                    ? 'bg-[#D95D39]/10 border-[#D95D39]/55 text-[#111111]'
+                    ? 'bg-[#D95D39]/14 border-[#D95D39] text-[#111111] shadow-xs'
                     : 'bg-[#FAF7F2] border-[#111111]/12 text-[#111111]/85'
                 }`}
               >
                 <div className="flex items-center justify-between text-[9px] font-mono text-[#D95D39] font-semibold">
                   <span>NODE 0{idx + 1}</span>
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isActive ? 'bg-[#D95D39]' : 'bg-[#111111]/30'
+                    className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                      isActive ? 'bg-[#D95D39]' : 'bg-[#111111]/25'
                     }`}
                   />
                 </div>
@@ -222,46 +366,60 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
 
         <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-[#111111]/50">
           <span>SANDBOX PYTHON EXEC</span>
-          <span>OFFLINE CAPABLE</span>
+          <span>SLACK WEBHOOKS</span>
         </div>
       </div>
     );
   }
 
-  // 3. LANGGRAPH RAG AI AGENT (Hybrid Retrieval Stack)
+  // 3. LANGGRAPH RAG AI AGENT (Live Hybrid Retrieval Stack)
   if (projectId === 'gh-ai-rag-agent') {
     const layers = [
       { label: 'BM25 + Dense Search', status: 'HYBRID', dot: 'bg-emerald-600' },
       { label: 'CRAG Relevance Grader', status: 'SCORING', dot: 'bg-[#D95D39]' },
       { label: 'Hallucination Gate', status: 'VERIFIED', dot: 'bg-emerald-600' },
     ];
+    const activeLayer = activeCycleStep % 3;
     return (
-      <div className="relative w-full h-[210px] rounded-xl bg-[#F7F3EB]/85 border border-[#111111]/12 p-4 flex flex-col justify-between">
+      <div className="relative w-full h-[210px] rounded-xl bg-[#F7F3EB]/90 border border-[#111111]/12 p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.12em] text-[#111111]/55">
-          <span>FIG. 03 • RETRIEVAL STACK</span>
+          <span>FIG. 04 • RETRIEVAL STACK</span>
           <span className="text-[#D95D39] font-semibold">SELF-CRAG</span>
         </div>
         <div className="space-y-1.5 my-auto">
-          {layers.map((layer, idx) => (
-            <React.Fragment key={layer.label}>
-              <div className="rounded-lg bg-[#FAF7F2] border border-[#111111]/10 px-3 py-2 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${layer.dot}`} />
-                  <span className="text-[11.5px] font-sans font-semibold text-[#111111] truncate">
-                    {layer.label}
+          {layers.map((layer, idx) => {
+            const isHighlighted = activeLayer === idx;
+            return (
+              <React.Fragment key={layer.label}>
+                <div
+                  className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 transition-all duration-300 ${
+                    isHighlighted
+                      ? 'bg-[#FFFFFF] border-[#D95D39]/60 shadow-xs'
+                      : 'bg-[#FAF7F2] border-[#111111]/10'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${layer.dot}`} />
+                    <span className="text-[11.5px] font-sans font-semibold text-[#111111] truncate">
+                      {layer.label}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[9.5px] font-mono shrink-0 ${
+                      isHighlighted ? 'text-[#D95D39] font-semibold' : 'text-[#111111]/55'
+                    }`}
+                  >
+                    {layer.status}
                   </span>
                 </div>
-                <span className="text-[9.5px] font-mono text-[#111111]/55 shrink-0">
-                  {layer.status}
-                </span>
-              </div>
-              {idx < layers.length - 1 && (
-                <div className="flex justify-center text-[10px] font-mono text-[#D95D39] leading-none">
-                  ↓
-                </div>
-              )}
-            </React.Fragment>
-          ))}
+                {idx < layers.length - 1 && (
+                  <div className="flex justify-center text-[10px] font-mono text-[#D95D39] leading-none">
+                    ↓
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
     );
@@ -273,7 +431,7 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
       <div className="relative w-full h-[210px] rounded-xl bg-[#1A1A1A] border border-white/10 p-4 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[9.5px] font-mono uppercase tracking-[0.1em] text-[#E59A38]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D95D39] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D95D39]" />
             <span>STREAMING ASR</span>
           </span>
           <span className="text-[10px] font-mono text-[#FAF7F2]/45">16kHz PCM</span>
@@ -317,9 +475,10 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
     );
   }
 
-  // 5. AGENTIC AI MARKET ANALYST (3-Agent Simulation Matrix)
+  // 5. AGENTIC AI MARKET ANALYST (3-Agent Simulation Matrix with Live Cycling)
   if (projectId === 'gh-agentic-ai-market-analyst') {
     const peers = ['Macro Researcher', 'Risk Critic', 'Synthesis Lead'];
+    const activePeer = activeCycleStep % 3;
     return (
       <div className="relative w-full h-[210px] rounded-xl bg-[#F7F3EB] border border-[#111111]/12 p-4 flex flex-col justify-between overflow-hidden">
         <div
@@ -332,22 +491,29 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
           }}
         />
         <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.12em] text-[#111111]/55">
-          <span>FIG. 05 • SIMULATION MATRIX</span>
+          <span>FIG. 06 • SIMULATION MATRIX</span>
           <span className="text-[#D95D39] font-semibold">LOCAL LLM</span>
         </div>
 
         <div className="relative z-10 grid grid-cols-3 gap-2 my-auto">
-          {peers.map((peer, idx) => (
-            <div
-              key={peer}
-              className="rounded-lg bg-[#FAF7F2] border border-[#111111]/12 px-2 py-2.5 text-center"
-            >
-              <div className="text-[9px] font-mono text-[#D95D39]">0{idx + 1}</div>
-              <div className="text-[10.5px] font-sans font-bold text-[#111111] leading-tight mt-1">
-                {peer}
+          {peers.map((peer, idx) => {
+            const active = activePeer === idx;
+            return (
+              <div
+                key={peer}
+                className={`rounded-lg border px-2 py-2.5 text-center transition-all duration-300 ${
+                  active
+                    ? 'bg-[#D95D39]/12 border-[#D95D39] shadow-xs'
+                    : 'bg-[#FAF7F2] border-[#111111]/12'
+                }`}
+              >
+                <div className="text-[9px] font-mono text-[#D95D39] font-semibold">0{idx + 1}</div>
+                <div className="text-[10.5px] font-sans font-bold text-[#111111] leading-tight mt-1">
+                  {peer}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="relative z-10 flex items-center justify-center gap-6 text-[10px] font-mono text-[#D95D39] leading-none">
@@ -376,7 +542,7 @@ export const ProjectArchitectureVisual: React.FC<ProjectArchitectureVisualProps>
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#D95D39] font-semibold">
-            FIG. 06 • WORKBENCH
+            FIG. 07 • WORKBENCH
           </span>
           <span className="text-[10px] font-mono text-[#111111]/55">{activeRoute.latency}</span>
         </div>

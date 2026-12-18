@@ -187,7 +187,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'nav-projects',
         group: 'Navigate',
-        title: 'Selected Work & GitHub Archive',
+        title: 'Projects & GitHub Archive',
         subtitle: 'Browse shipped AI systems and repositories',
         keywords: 'projects work portfolio github archive',
         icon: Compass,

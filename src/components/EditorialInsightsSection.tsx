@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { BlogPost } from '../types';
-import { FourPointStar } from './EditorialAsterisk';
 import { MotionReveal } from './MotionReveal';
 
 interface EditorialInsightsSectionProps {
@@ -24,16 +23,16 @@ export const EditorialInsightsSection: React.FC<EditorialInsightsSectionProps> =
       <div className="space-y-8">
         <MotionReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-2 font-sans font-semibold text-[11px] uppercase tracking-[0.14em] text-[#D95D39]">
-              <FourPointStar className="w-3 h-3 text-[#D95D39] shrink-0" />
-              <span>06 • ENGINEERING BLOGS</span>
-            </div>
-            <h2 className="text-[#111111]">
-              <span className="font-poster font-extrabold uppercase text-[clamp(3rem,4.5vw,4.2rem)] leading-[0.92] tracking-[-0.02em]">
-                ENGINEERING{' '}
+            <div className="inline-flex items-baseline gap-2.5 font-sans text-xs font-semibold tracking-[0.04em] text-[#D95D39]">
+              <span className="font-mono text-[11px] font-medium text-[#111111]/40 tabular-nums">
+                05
               </span>
-              <span className="font-cursive font-bold text-[#D95D39] text-[clamp(3.4rem,5vw,4.6rem)] leading-[0.85] -rotate-[1.5deg] inline-block">
-                blogs.
+              <span>Engineering Blogs</span>
+            </div>
+            <h2 className="font-sans font-bold text-[clamp(2.25rem,3.6vw,3.1rem)] leading-[1.06] tracking-[-0.025em] text-[#111111]">
+              Engineering{' '}
+              <span className="font-serif-editorial italic font-normal text-[#D95D39]">
+                Notes &amp; Blogs
               </span>
             </h2>
           </div>

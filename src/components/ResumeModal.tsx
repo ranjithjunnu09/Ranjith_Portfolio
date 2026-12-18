@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import {
   X,
   Printer,
+  Download,
   Mail,
   Phone,
   Github,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { UserProfile, ExperienceItem, EducationItem, CertificationItem } from '../types';
 import { XIcon } from './XIcon';
+import { downloadResumePdf } from '../utils/generateResumePdf';
 
 interface ResumeModalProps {
   profile: UserProfile;
@@ -45,31 +47,42 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ certifications = [], o
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="px-6 py-4 border-b border-[#111111]/10 bg-[#F7F3EB]/94 flex items-center justify-between gap-4 print:hidden">
-          <div className="flex items-baseline gap-3">
-            <h2 className="font-serif-editorial text-lg sm:text-xl font-medium tracking-tight text-[#111111]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#111111]/10 bg-[#F7F3EB]/94 flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <div className="flex items-baseline gap-2.5 min-w-0">
+            <h2 className="font-serif-editorial text-lg sm:text-xl font-medium tracking-tight text-[#111111] truncate">
               Curriculum Vitae
             </h2>
-            <span className="text-xs font-mono text-[#111111]/55">
+            <span className="hidden sm:inline text-xs font-mono text-[#111111]/55 shrink-0">
               · Printable PDF
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => downloadResumePdf(certifications)}
+              id="btn-download-cv-pdf"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-[11px] sm:text-xs uppercase tracking-[0.08em] bg-[#111111] hover:bg-[#D95D39] text-[#FAF7F2] transition-colors duration-150 whitespace-nowrap cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="sm:hidden">PDF</span>
+              <span className="hidden sm:inline">Download PDF</span>
+            </button>
             <button
               type="button"
               onClick={handlePrint}
               id="btn-print-cv"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-xs uppercase tracking-[0.08em] bg-[#E59A38] hover:bg-[#d88c28] text-[#111111] transition-colors duration-150 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-[11px] sm:text-xs uppercase tracking-[0.08em] bg-[#E59A38] hover:bg-[#d88c28] text-[#111111] transition-colors duration-150 whitespace-nowrap cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print / Save PDF</span>
+              <span className="sm:hidden">Print</span>
+              <span className="hidden sm:inline">Print View</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               id="btn-close-cv-modal"
-              className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/65 hover:text-[#111111] hover:border-[#111111]/30 transition-colors duration-150"
+              className="p-2 rounded-lg border border-[#111111]/14 bg-[#FFFDF9] text-[#111111]/65 hover:text-[#111111] hover:border-[#111111]/30 transition-colors duration-150 cursor-pointer"
               aria-label="Close resume modal"
             >
               <X className="w-4 h-4" />
@@ -78,7 +91,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ certifications = [], o
         </div>
 
         {/* Printable Resume Body */}
-        <div className="p-6 sm:p-10 space-y-7 max-h-[78vh] overflow-y-auto font-sans bg-[#FFFDF9] print:p-0 print:max-h-none print:overflow-visible print:bg-white">
+        <div className="p-4 sm:p-10 space-y-7 max-h-[75dvh] sm:max-h-[78vh] overflow-y-auto font-sans bg-[#FFFDF9] print:p-0 print:max-h-none print:overflow-visible print:bg-white">
           {/* Header Contact details */}
           <div className="text-center border-b pb-6 border-[#111111]/12 space-y-2.5">
             <h1 className="font-poster text-3xl sm:text-4xl tracking-[0.08em] uppercase text-[#111111]">
@@ -150,8 +163,8 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ certifications = [], o
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs leading-relaxed">
               <div className="space-y-1.5">
                 <p>
-                  <strong className="text-[#111111]">Programming Languages:</strong>{' '}
-                  <span className="text-[#111111]/75">Python, SQL</span>
+                  <strong className="text-[#111111]">Programming &amp; Web:</strong>{' '}
+                  <span className="text-[#111111]/75">Python, SQL, React.js, JavaScript, HTML, CSS</span>
                 </p>
                 <p>
                   <strong className="text-[#111111]">AI &amp; Machine Learning:</strong>{' '}
@@ -162,7 +175,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ certifications = [], o
                 <p>
                   <strong className="text-[#111111]">Frameworks &amp; Libraries:</strong>{' '}
                   <span className="text-[#111111]/75">
-                    LangChain, LangGraph, LangSmith, FastAPI, PyTorch, TensorFlow, Hugging Face Transformers, PEFT, Unsloth, CrewAI
+                    LangChain, LangGraph, LangSmith, AutoGen, CrewAI, FastAPI, PyTorch, TensorFlow, Hugging Face Transformers, PEFT, Unsloth
                   </span>
                 </p>
                 <p>
@@ -194,7 +207,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ certifications = [], o
                 </p>
                 <p>
                   <strong className="text-[#111111]">Cloud &amp; Developer Tools:</strong>{' '}
-                  <span className="text-[#111111]/75">AWS, Docker, Git, GitHub</span>
+                  <span className="text-[#111111]/75">Microsoft Azure, AWS, Docker, Git, GitHub</span>
                 </p>
               </div>
             </div>

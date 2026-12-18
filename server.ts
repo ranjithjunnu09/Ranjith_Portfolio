@@ -5,6 +5,8 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { exec } from 'child_process';
 import { promisify } from 'util';
+import { handleAiChatStream, handleRoleFitAnalysis } from './server/aiPortfolio.ts';
+import { handleContactEmail, handleContactStatus } from './server/contactMailer.ts';
 
 const execAsync = promisify(exec);
 
@@ -16,7 +18,15 @@ const PORT = parseInt(process.env.PORT || '3000', 10);
 
 async function startServer() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
+
+  // 0. Live Grounded AI Twin & Role-Fit Matcher endpoints (Server-Side Gemini API)
+  app.post('/api/ai/chat', handleAiChatStream);
+  app.post('/api/ai/role-fit', handleRoleFitAnalysis);
+
+  // Direct portfolio contact form email delivery & safe SMTP verification check
+  app.get('/api/contact/status', handleContactStatus);
+  app.post('/api/contact', handleContactEmail);
 
   // 1. Endpoint to generate GitHub OAuth URL (Popup-based OAuth)
   app.get('/api/auth/github/url', (req, res) => {
