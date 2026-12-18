@@ -142,7 +142,7 @@ export async function handleContactEmail(req: Request, res: Response) {
   const rawTopics = Array.isArray(body.topics)
     ? body.topics
         .filter((t: unknown): t is string => typeof t === 'string')
-        .map((t: string) => stripLineBreaks(t).slice(0, 60))
+        .map((t: string) => stripLineBreaks(t).slice(0, 100))
         .filter(Boolean)
         .slice(0, 10)
     : [];

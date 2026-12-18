@@ -25,7 +25,9 @@ const _colAmber = new THREE.Color('#E59A38');
 const _colCyan = new THREE.Color('#7DD3FC');
 const _colRose = new THREE.Color('#FF8C7A');
 const _colEmerald = new THREE.Color('#34D399');
+const _colHaloWarm = new THREE.Color('#FFA23A');
 const _colWork = new THREE.Color();
+const _colHaloWork = new THREE.Color();
 
 const ProceduralStudioEnvironment: React.FC = () => (
   <Environment resolution={256} frames={1} environmentIntensity={0.72}>
@@ -68,6 +70,7 @@ const ProceduralStudioEnvironment: React.FC = () => (
 
 interface BotSceneProps {
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
+  stageProximityRef: React.MutableRefObject<number>;
   dragTargetYawRef: React.MutableRefObject<number>;
   isDraggingRef: React.MutableRefObject<boolean>;
   lastPointerMoveTimeRef: React.MutableRefObject<number>;
@@ -76,12 +79,11 @@ interface BotSceneProps {
   reducedMotion: boolean;
   isSoftwareGl: boolean;
   aiState: BotAiState;
-  onBotInteract: (label: string) => void;
-  onHoverTargetChange: (target: 'bot' | 'crystal' | null) => void;
 }
 
 const MuseCompanionModel: React.FC<BotSceneProps> = ({
   pointerRef,
+  stageProximityRef,
   dragTargetYawRef,
   isDraggingRef,
   lastPointerMoveTimeRef,
@@ -90,8 +92,6 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
   reducedMotion,
   isSoftwareGl,
   aiState,
-  onBotInteract,
-  onHoverTargetChange,
 }) => {
   const botFloatRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
@@ -112,7 +112,10 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
 
   const chestOrbMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const backCoreMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const pedestalHaloMeshRef = useRef<THREE.Mesh>(null);
   const pedestalHaloMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const pedestalAuraMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const pedestalLowerMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
   const earHaloLeftMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const earHaloRightMatRef = useRef<THREE.MeshStandardMaterial>(null);
 
@@ -225,7 +228,11 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
   const cubeSpinTargetRef = useRef(0);
   const cubeSpinCurrentRef = useRef(0);
   const hoverSmoothRef = useRef(0);
+  const proximitySmoothRef = useRef(0);
   const activitySmoothRef = useRef(0.1);
+  const hoverInviteArmedRef = useRef(true);
+  const lastHoverInviteAtRef = useRef(-10);
+  const hoverInviteCountRef = useRef(0);
 
   // Autonomous Living Choreography State (zero GC in useFrame)
   const choreoRef = useRef({
@@ -341,11 +348,10 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
       : hovered || cubeHovered
       ? 'pointer'
       : 'auto';
-    onHoverTargetChange(cubeHovered ? 'crystal' : hovered ? 'bot' : null);
     return () => {
       document.body.style.cursor = 'auto';
     };
-  }, [hovered, cubeHovered, isDraggingState, onHoverTargetChange]);
+  }, [hovered, cubeHovered, isDraggingState]);
 
   // Brief welcome greeting wave shortly after mount so visitors notice the bot is alive & responsive
   useEffect(() => {
@@ -454,14 +460,12 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
     choreoRef.current.moodElapsed = 0;
     choreoRef.current.moodDuration = 2.1;
 
-    let reactionLabel = 'Jump & Wave · 1/6';
     if (step === 0) {
       // Stage 1: Cheerful Jump + Wave
       jumpVelocityRef.current = 2.35;
       squashYRef.current = 0.88;
       waveTimerRef.current = 1.45;
       triggerExpression('happy', 1550);
-      reactionLabel = 'Jump & Wave · 1/6';
     } else if (step === 1) {
       // Stage 2: Joyful 360 Pirouette Spin + Starry Eyes
       jumpVelocityRef.current = 1.95;
@@ -469,14 +473,12 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
       choreoRef.current.spinTarget += Math.PI * 2;
       waveTimerRef.current = 0.85;
       triggerExpression('starry', 1700);
-      reactionLabel = '360° Pirouette · 2/6';
     } else if (step === 2) {
       // Stage 3: Talking Voice-Equalizer + Conversational Hand Gestures
       jumpVelocityRef.current = 0.72;
       squashYRef.current = 0.96;
       waveTimerRef.current = 0.35;
       triggerExpression('talking', 1950);
-      reactionLabel = 'Voice Sync · 3/6';
     } else if (step === 3) {
       // Stage 4: Crystal Power Sync + Cyan Shockwave
       cubeInspectTimerRef.current = 1.85;
@@ -484,21 +486,17 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
       shockwaveRef.current = 0.95;
       cubeSpinTargetRef.current += Math.PI * 2;
       triggerExpression('thinking', 2100);
-      reactionLabel = 'Crystal Charge · 4/6';
     } else if (step === 4) {
       // Stage 5: Playful Shy Peek-a-Boo Wink
       choreoRef.current.peekabooTimer = 1.45;
       nodTimerRef.current = 0.4;
       triggerExpression('wink', 1500);
-      reactionLabel = 'Peek-a-Boo Wink · 5/6';
     } else {
       // Stage 6: Zero-G Levitation Float + Wonder Gaze
       choreoRef.current.levitateTimer = 1.85;
       shockwaveRef.current = 0.65;
       triggerExpression('starry', 1850);
-      reactionLabel = 'Zero-G Float · 6/6';
     }
-    onBotInteract(reactionLabel);
   };
 
   const handleCubeClick = (e: { stopPropagation: () => void }) => {
@@ -513,7 +511,6 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
     crystalSaluteTimerRef.current = 1.55;
     nodTimerRef.current = 0.45;
     triggerExpression('wink', 1350);
-    onBotInteract('Crystal Overdrive');
   };
 
   useFrame((state, rawDelta) => {
@@ -613,6 +610,47 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
 
     const hoverTarget = hovered || cubeHovered || isDraggingRef.current ? 1 : 0;
     hoverSmoothRef.current = THREE.MathUtils.damp(hoverSmoothRef.current, hoverTarget, 8, delta);
+
+    const pointerNearScore = Math.max(stageProximityRef.current, hovered || cubeHovered ? 1 : 0);
+    if (!reducedMotion && !isDraggingRef.current) {
+      if (pointerNearScore < 0.25 && !hovered && !cubeHovered) {
+        hoverInviteArmedRef.current = true;
+      } else if (
+        hoverInviteArmedRef.current &&
+        pointerNearScore > 0.65 &&
+        t - lastHoverInviteAtRef.current > 2.6 &&
+        aiState === 'idle' &&
+        expression === 'normal' &&
+        jumpOffsetRef.current <= 0.01
+      ) {
+        hoverInviteArmedRef.current = false;
+        lastHoverInviteAtRef.current = t;
+        hoverInviteCountRef.current += 1;
+
+        // Playful perk-up bounce + sparkle pop to visually invite a click
+        jumpVelocityRef.current = Math.max(jumpVelocityRef.current, 1.15);
+        squashYRef.current = 0.92;
+        nodTimerRef.current = Math.max(nodTimerRef.current, 0.42);
+        sparkBurstRef.current = Math.max(sparkBurstRef.current, 0.62);
+        energyBurstRef.current = Math.max(energyBurstRef.current, 0.65);
+
+        if (hoverInviteCountRef.current % 2 === 1) {
+          triggerExpression('starry', 760);
+        } else {
+          triggerExpression('wink', 680);
+        }
+      }
+    }
+
+    const proximityTarget = reducedMotion
+      ? 0
+      : Math.max(stageProximityRef.current, hoverTarget, sparkBurstRef.current);
+    proximitySmoothRef.current = THREE.MathUtils.damp(
+      proximitySmoothRef.current,
+      proximityTarget,
+      6.0,
+      delta
+    );
 
     const targetActivity = isStreaming
       ? 1.0
@@ -971,10 +1009,26 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
       backCoreMatRef.current.emissiveIntensity =
         0.55 + hoverSmoothRef.current * 0.3 + (isThinking ? 0.6 : 0);
     }
+    const prox = proximitySmoothRef.current;
+    _colHaloWork.copy(_colWork).lerp(_colHaloWarm, prox * 0.72);
     if (pedestalHaloMatRef.current) {
-      pedestalHaloMatRef.current.emissive.copy(_colWork);
+      pedestalHaloMatRef.current.color.copy(_colHaloWork);
+      pedestalHaloMatRef.current.emissive.copy(_colHaloWork);
       pedestalHaloMatRef.current.emissiveIntensity =
-        0.4 + hoverSmoothRef.current * 0.35 + (isThinking ? 0.55 : 0);
+        0.44 + prox * 1.42 + hoverSmoothRef.current * 0.25 + (isThinking ? 0.55 : 0);
+    }
+    if (pedestalHaloMeshRef.current) {
+      const haloScale = 1 + prox * 0.016;
+      pedestalHaloMeshRef.current.scale.set(haloScale, haloScale, 1);
+    }
+    if (pedestalAuraMatRef.current) {
+      pedestalAuraMatRef.current.color.copy(_colHaloWork);
+      pedestalAuraMatRef.current.opacity =
+        0.04 + prox * 0.34 + hoverSmoothRef.current * 0.08 + (isThinking ? 0.14 : 0);
+    }
+    if (pedestalLowerMatRef.current) {
+      pedestalLowerMatRef.current.emissive.copy(_colHaloWarm);
+      pedestalLowerMatRef.current.emissiveIntensity = prox * 0.075 + hoverSmoothRef.current * 0.025;
     }
     if (earHaloLeftMatRef.current && earHaloRightMatRef.current) {
       const earGlow =
@@ -1399,14 +1453,30 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
           />
         </mesh>
 
-        {/* Delicate Champagne-Gold Ambient Halo Inlay */}
-        <mesh position={[0, 0.005, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.76, 0.006, 12, 72]} />
+        {/* Delicate Champagne-Gold Ambient Halo Inlay (warms & brightens smoothly on cursor approach) */}
+        <mesh ref={pedestalHaloMeshRef} position={[0, 0.005, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.76, 0.0085, 16, 72]} />
           <meshStandardMaterial
             ref={pedestalHaloMatRef}
             color="#E59A38"
             emissive="#E59A38"
-            emissiveIntensity={0.4}
+            emissiveIntensity={0.44}
+            toneMapped={false}
+          />
+        </mesh>
+
+        {/* Soft Translucent Warm Glow Spill Across the Lower Porcelain Step */}
+        <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+          <ringGeometry args={[0.745, 0.9, 72]} />
+          <meshBasicMaterial
+            ref={pedestalAuraMatRef}
+            color="#FFA23A"
+            transparent
+            opacity={0.04}
+            depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
             toneMapped={false}
           />
         </mesh>
@@ -1415,7 +1485,10 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
         <mesh position={[0, -0.06, 0]} receiveShadow>
           <cylinderGeometry args={[0.9, 0.94, 0.12, 64]} />
           <meshPhysicalMaterial
+            ref={pedestalLowerMatRef}
             color="#DDD5C5"
+            emissive="#FFA23A"
+            emissiveIntensity={0}
             roughness={0.54}
             metalness={0.02}
             clearcoat={0.14}
@@ -2118,6 +2191,7 @@ export const MultiAgentStoryScene: React.FC<MultiAgentStorySceneProps> = ({
   const prefersReducedMotion = Boolean(useReducedMotion());
   const stageRef = useRef<HTMLDivElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const stageProximityRef = useRef<number>(0);
   const dragTargetYawRef = useRef(0);
   const isDraggingRef = useRef(false);
   const suppressClickRef = useRef(false);
@@ -2129,19 +2203,8 @@ export const MultiAgentStoryScene: React.FC<MultiAgentStorySceneProps> = ({
   );
 
   const [isDraggingState, setIsDraggingState] = useState(false);
-  const [hoverTarget, setHoverTarget] = useState<'bot' | 'crystal' | null>(null);
-  const [reactionCaption, setReactionCaption] = useState<string | null>(null);
-  const captionTimeoutRef = useRef<number | null>(null);
   const [webglReady, setWebglReady] = useState(true);
   const [isSoftwareGl, setIsSoftwareGl] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      if (captionTimeoutRef.current !== null) {
-        window.clearTimeout(captionTimeoutRef.current);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     try {
@@ -2176,6 +2239,13 @@ export const MultiAgentStoryScene: React.FC<MultiAgentStorySceneProps> = ({
 
       pointerRef.current.x = nx;
       pointerRef.current.y = -ny;
+
+      if (rect && rect.width > 0 && rect.height > 0) {
+        const dist = Math.hypot(e.clientX - cx, e.clientY - (rect.top + rect.height * 0.5));
+        const reach = Math.max(rect.width * 0.92, 300);
+        const linear = Math.max(0, Math.min(1, 1 - dist / reach));
+        stageProximityRef.current = linear * linear * (3 - 2 * linear);
+      }
     };
 
     const handleWindowPointerMove = (e: PointerEvent) => {
@@ -2220,6 +2290,7 @@ export const MultiAgentStoryScene: React.FC<MultiAgentStorySceneProps> = ({
     const resetPointer = () => {
       pointerRef.current.x = 0;
       pointerRef.current.y = 0;
+      stageProximityRef.current = 0;
       endDrag();
     };
 
@@ -2256,91 +2327,55 @@ export const MultiAgentStoryScene: React.FC<MultiAgentStorySceneProps> = ({
     }
   };
 
-  const handleBotInteract = (label: string) => {
-    setReactionCaption(label);
-    if (captionTimeoutRef.current !== null) {
-      window.clearTimeout(captionTimeoutRef.current);
-    }
-    captionTimeoutRef.current = window.setTimeout(() => {
-      setReactionCaption(null);
-    }, 2600);
-  };
-
-  const idlePromptText =
-    hoverTarget === 'crystal'
-      ? 'Click crystal to pulse · Drag to rotate'
-      : hoverTarget === 'bot'
-      ? 'Click bot for reactions · Drag to rotate'
-      : 'Click bot or crystal · Drag to rotate';
-
   return (
-    <div className="w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[400px] xl:max-w-[430px] mx-auto flex flex-col items-center">
-      <div
-        ref={stageRef}
-        onPointerDown={handleStagePointerDown}
-        className="relative w-full aspect-[10/11] select-none touch-pan-y cursor-grab active:cursor-grabbing"
-        aria-label={liveStatusText || 'Interactive 3D WebGL Muse AI companion bot'}
-      >
-        {webglReady ? (
-          <Canvas
-            dpr={isSoftwareGl ? 1 : [1, 2]}
-            camera={{ position: [0, 0.16, 4.65], fov: 36 }}
-            gl={{
-              alpha: true,
-              antialias: !isSoftwareGl,
-              powerPreference: 'high-performance',
-            }}
-            onCreated={({ gl }) => {
-              gl.toneMapping = THREE.ACESFilmicToneMapping;
-              gl.toneMappingExposure = 0.98;
-            }}
-            className="w-full h-full"
-          >
-            {/* Gallery Studio 3-Point Rig + Warm Shoulder & Helmet Rim Halo */}
-            <hemisphereLight args={['#FFFDF9', '#DFD3C0', 0.45]} />
-            <directionalLight position={[4.2, 6.2, 5.2]} intensity={1.15} color="#FFF9EE" />
-            <directionalLight position={[-3.8, 3.2, -3.8]} intensity={1.35} color="#FF8A5B" />
-            <directionalLight position={[3.8, 3.5, -3.6]} intensity={1.15} color="#FFD07B" />
-            <directionalLight position={[0, -2.5, 3.2]} intensity={0.32} color="#F7EFE2" />
+    <div
+      ref={stageRef}
+      onPointerDown={handleStagePointerDown}
+      className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[400px] xl:max-w-[430px] aspect-[10/11] mx-auto select-none touch-pan-y cursor-grab active:cursor-grabbing"
+      aria-label={liveStatusText || 'Interactive 3D WebGL Muse AI companion bot'}
+    >
+      {webglReady ? (
+        <Canvas
+          dpr={isSoftwareGl ? 1 : [1, 2]}
+          camera={{ position: [0, 0.16, 4.65], fov: 36 }}
+          gl={{
+            alpha: true,
+            antialias: !isSoftwareGl,
+            powerPreference: 'high-performance',
+          }}
+          onCreated={({ gl }) => {
+            gl.toneMapping = THREE.ACESFilmicToneMapping;
+            gl.toneMappingExposure = 0.98;
+          }}
+          className="w-full h-full"
+        >
+          {/* Gallery Studio 3-Point Rig + Warm Shoulder & Helmet Rim Halo */}
+          <hemisphereLight args={['#FFFDF9', '#DFD3C0', 0.45]} />
+          <directionalLight position={[4.2, 6.2, 5.2]} intensity={1.15} color="#FFF9EE" />
+          <directionalLight position={[-3.8, 3.2, -3.8]} intensity={1.35} color="#FF8A5B" />
+          <directionalLight position={[3.8, 3.5, -3.6]} intensity={1.15} color="#FFD07B" />
+          <directionalLight position={[0, -2.5, 3.2]} intensity={0.32} color="#F7EFE2" />
 
-            <ProceduralStudioEnvironment />
+          <ProceduralStudioEnvironment />
 
-            <MuseCompanionModel
-              pointerRef={pointerRef}
-              dragTargetYawRef={dragTargetYawRef}
-              isDraggingRef={isDraggingRef}
-              lastPointerMoveTimeRef={lastPointerMoveTimeRef}
-              suppressClickRef={suppressClickRef}
-              isDraggingState={isDraggingState}
-              reducedMotion={prefersReducedMotion}
-              isSoftwareGl={isSoftwareGl}
-              aiState={aiState}
-              onBotInteract={handleBotInteract}
-              onHoverTargetChange={setHoverTarget}
-            />
-          </Canvas>
-        ) : (
-          <div className="w-full h-full flex items-center justify-center rounded-3xl border border-[#111111]/10 bg-[#EDE7DC]/70 text-xs font-mono text-[#111111]/60">
-            3D Stage requires WebGL
-          </div>
-        )}
-      </div>
-
-      {/* Quiet Editorial Gallery Caption Below Pedestal (Unobstructed 3D Canvas) */}
-      <p
-        aria-live="polite"
-        className={`-mt-1 text-center font-mono text-[11px] tracking-[0.04em] transition-colors duration-200 select-none ${
-          isDraggingState
-            ? 'text-[#111111]/75'
-            : reactionCaption
-            ? 'text-[#D95D39] font-medium'
-            : hoverTarget
-            ? 'text-[#111111]/80'
-            : 'text-[#111111]/55'
-        }`}
-      >
-        {isDraggingState ? 'Rotating…' : reactionCaption ?? idlePromptText}
-      </p>
+          <MuseCompanionModel
+            pointerRef={pointerRef}
+            stageProximityRef={stageProximityRef}
+            dragTargetYawRef={dragTargetYawRef}
+            isDraggingRef={isDraggingRef}
+            lastPointerMoveTimeRef={lastPointerMoveTimeRef}
+            suppressClickRef={suppressClickRef}
+            isDraggingState={isDraggingState}
+            reducedMotion={prefersReducedMotion}
+            isSoftwareGl={isSoftwareGl}
+            aiState={aiState}
+          />
+        </Canvas>
+      ) : (
+        <div className="w-full h-full flex items-center justify-center rounded-3xl border border-[#111111]/10 bg-[#EDE7DC]/70 text-xs font-mono text-[#111111]/60">
+          3D Stage requires WebGL
+        </div>
+      )}
     </div>
   );
 };

@@ -22,6 +22,7 @@ import {
   Github,
   Linkedin,
   Mail,
+  Plus,
 } from 'lucide-react';
 import { Project, BlogPost, CertificationItem } from './types';
 import {
@@ -59,6 +60,8 @@ const INQUIRY_TOPICS = [
   'Product Consulting',
 ] as const;
 
+const CUSTOM_TOPIC_OPTION = 'Custom Work / Other';
+
 const TOPIC_PLACEHOLDERS: Record<string, string> = {
   'AI / ML Engineer':
     'Share details on the AI/ML team, model or RAG stack, and role scope you are hiring for...',
@@ -72,6 +75,8 @@ const TOPIC_PLACEHOLDERS: Record<string, string> = {
     'Outline your target open-weight models, dataset scale, LoRA/QLoRA goals, and serving setup...',
   'Product Consulting':
     'Briefly describe your architecture goals, timeline, and what you are building...',
+  [CUSTOM_TOPIC_OPTION]:
+    'Describe your custom project, automation, MVP deliverables, timeline, or anything else you need built...',
 };
 
 const MARQUEE_ITEMS = [
@@ -186,6 +191,7 @@ export default function App() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedInquiry, setCopiedInquiry] = useState(false);
   const [selectedTopics, setSelectedTopics] = useState<string[]>(['AI / ML Engineer']);
+  const [customTopic, setCustomTopic] = useState('');
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -204,9 +210,11 @@ export default function App() {
     );
   };
 
+  const isCustomTopicSelected = selectedTopics.includes(CUSTOM_TOPIC_OPTION);
+  const latestSelectedTopic = selectedTopics[selectedTopics.length - 1];
   const activeMessagePlaceholder =
-    (selectedTopics[0] && TOPIC_PLACEHOLDERS[selectedTopics[0]]) ||
-    "Tell me about the AI team, core stack, or system you're building...";
+    (latestSelectedTopic && TOPIC_PLACEHOLDERS[latestSelectedTopic]) ||
+    "Tell me about the AI team, core stack, or custom system you're building...";
 
   // Scroll Progress Hairline & Hero Optical Parallax
   const heroRef = useRef<HTMLElement>(null);
@@ -350,7 +358,13 @@ export default function App() {
       return;
     }
 
-    const topicsText = selectedTopics.length > 0 ? selectedTopics.join(', ') : 'General Inquiry';
+    const trimmedCustomTopic = customTopic.trim();
+    const effectiveTopics = selectedTopics.map((topic) =>
+      topic === CUSTOM_TOPIC_OPTION && trimmedCustomTopic
+        ? `Custom Work: ${trimmedCustomTopic}`
+        : topic
+    );
+    const topicsText = effectiveTopics.length > 0 ? effectiveTopics.join(', ') : 'General Inquiry';
 
     saveContactMessage({
       id: `msg-${Date.now()}`,
@@ -383,7 +397,7 @@ export default function App() {
         body: JSON.stringify({
           name,
           email,
-          topics: selectedTopics,
+          topics: effectiveTopics,
           message,
         }),
       }).finally(() => window.clearTimeout(apiTimer));
@@ -454,6 +468,7 @@ export default function App() {
     setFormSubmitted(true);
     setFormSubmitting(false);
     setFormState({ name: '', email: '', message: '' });
+    setCustomTopic('');
   };
 
   const handleCopyInquiry = async () => {
@@ -1056,28 +1071,30 @@ export default function App() {
                   {initialCertifications.map((cert, idx) => {
                     return (
                       <MotionReveal key={cert.id} delay={idx * 0.05} className="h-full">
-                        <div className="group h-full rounded-2xl bg-[#111111] text-[#FAF7F2] border border-white/15 overflow-hidden flex flex-col justify-between shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)] hover:border-[#E59A38]/65 transition-all duration-300 hover:-translate-y-1">
-                          {/* Direct Certificate Photo Frame */}
+                        <article className="group h-full rounded-2xl bg-[#FAF7F2] text-[#111111] border border-[#111111]/12 p-3 flex flex-col shadow-[0_20px_42px_-20px_rgba(17,17,17,0.38)] hover:border-[#111111]/25 hover:shadow-[0_26px_48px_-18px_rgba(17,17,17,0.46)] transition-all duration-300 hover:-translate-y-1">
+                          {/* Uniform Museum-Matted Certificate Frame */}
                           <button
                             type="button"
                             onClick={() => setSelectedCertificate(cert)}
-                            className="relative aspect-[4/3] w-full bg-[#FAF7F2] p-2 border-b border-white/10 overflow-hidden cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E59A38]"
+                            className="relative w-full aspect-[4/3] rounded-xl bg-[#EFE8DA] p-2 border border-[#111111]/8 shadow-[inset_0_1px_2px_rgba(17,17,17,0.05)] overflow-hidden cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
                             aria-label={`Open ${cert.title} certificate preview`}
                           >
-                            {cert.imageUrl && (
-                              <img
-                                src={cert.imageUrl}
-                                alt={`${cert.title} — ${cert.issuer}`}
-                                loading="lazy"
-                                className="w-full h-full object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.03]"
-                              />
-                            )}
+                            <div className="relative w-full h-full rounded-lg bg-white border border-[#111111]/8 overflow-hidden flex items-center justify-center">
+                              {cert.imageUrl && (
+                                <img
+                                  src={cert.imageUrl}
+                                  alt={`${cert.title} — ${cert.issuer}`}
+                                  loading="lazy"
+                                  className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
+                              )}
+                            </div>
                           </button>
 
-                          {/* Slim Matte-Charcoal Caption Strip */}
-                          <div className="px-3.5 py-2.5 space-y-1 bg-[#111111]">
+                          {/* Compact Archival Card Copy */}
+                          <div className="pt-3 px-0.5 space-y-1">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E59A38] truncate">
+                              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#B94624] truncate">
                                 {cert.issuer}
                               </span>
                               {cert.credentialUrl ? (
@@ -1085,25 +1102,26 @@ export default function App() {
                                   href={cert.credentialUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-0.5 font-mono text-[10px] font-medium text-[#FAF7F2]/75 hover:text-[#E59A38] transition-colors shrink-0"
+                                  className="inline-flex items-center gap-0.5 font-mono text-[10.5px] font-semibold text-[#111111]/65 hover:text-[#D95D39] transition-colors shrink-0"
                                 >
                                   <span>Verify</span>
-                                  <ArrowUpRight className="w-2.5 h-2.5" />
+                                  <ArrowUpRight className="w-3 h-3" />
                                 </a>
                               ) : cert.issueDate ? (
-                                <span className="font-mono text-[10px] text-[#FAF7F2]/55 tabular-nums shrink-0">
+                                <span className="font-mono text-[10.5px] text-[#111111]/55 tabular-nums shrink-0">
                                   {cert.issueDate}
                                 </span>
                               ) : null}
                             </div>
                             <h4
                               title={cert.title}
-                              className="font-sans font-semibold text-[13px] leading-snug text-[#FAF7F2] truncate"
+                              onClick={() => setSelectedCertificate(cert)}
+                              className="font-sans font-bold text-[14px] leading-[1.35] text-[#111111] line-clamp-2 cursor-pointer"
                             >
                               {cert.title}
                             </h4>
                           </div>
-                        </div>
+                        </article>
                       </MotionReveal>
                     );
                   })}
@@ -1349,7 +1367,38 @@ export default function App() {
                               </button>
                             );
                           })}
+                          <button
+                            type="button"
+                            aria-pressed={isCustomTopicSelected}
+                            onClick={() => toggleInquiryTopic(CUSTOM_TOPIC_OPTION)}
+                            className={`sm:col-span-2 lg:col-span-3 px-3.5 py-2.5 rounded-xl border font-sans text-xs text-left flex items-center justify-between gap-2 transition-colors duration-150 cursor-pointer ${
+                              isCustomTopicSelected
+                                ? 'bg-[#E59A38] text-[#111111] border-[#E59A38] font-semibold'
+                                : 'bg-[#121212] text-[#FAF7F2]/78 border-dashed border-[#FAF7F2]/22 hover:border-[#E59A38]/60 hover:text-[#FAF7F2]'
+                            }`}
+                          >
+                            <span>Custom Work / Other (specify your own project or request)</span>
+                            {isCustomTopicSelected ? (
+                              <Check className="w-3.5 h-3.5 shrink-0" />
+                            ) : (
+                              <Plus className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                            )}
+                          </button>
                         </div>
+
+                        {isCustomTopicSelected && (
+                          <div className="pt-1">
+                            <input
+                              type="text"
+                              maxLength={85}
+                              value={customTopic}
+                              onChange={(e) => setCustomTopic(e.target.value)}
+                              aria-label="Custom work or topic"
+                              placeholder="Specify custom work (e.g., AI workflow automation, MVP build, freelance sprint...)"
+                              className="dark-autofill w-full bg-[#121212] border border-[#E59A38]/45 rounded-xl px-4 py-2.5 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/38 focus:border-[#E59A38] focus:ring-1 focus:ring-[#E59A38] outline-none transition-colors"
+                            />
+                          </div>
+                        )}
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
