@@ -229,7 +229,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ certifications = [], o
                     </span>
                   </h4>
                   <span className="text-xs font-mono text-[#111111]/55 tabular-nums">
-                    Mar 2026 – Present · Hyderabad, India
+                    Mar 2026 – Dec 2026 · Hyderabad, India
                   </span>
                 </div>
                 <ul className="list-disc list-inside space-y-1 text-xs text-[#111111]/78 pl-1 leading-relaxed">

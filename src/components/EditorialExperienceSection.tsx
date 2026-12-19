@@ -73,6 +73,21 @@ const CARD_02_TECH = [
   'REST APIs',
 ];
 
+const CARD_03_BULLETS = [
+  'Worked on ETL pipelines for data ingestion, transformation, and processing.',
+  'Used PySpark and Databricks for structured data engineering workflows.',
+  'Created reports and data visualizations in Power BI to support analytics.',
+];
+
+const CARD_03_TECH = [
+  'Python',
+  'SQL',
+  'PySpark',
+  'Databricks',
+  'Power BI',
+  'ETL',
+];
+
 export const EditorialExperienceSection: React.FC = () => {
   return (
     <section
@@ -106,7 +121,7 @@ export const EditorialExperienceSection: React.FC = () => {
               Career Focus
             </div>
             <div className="font-sans font-semibold text-[15px] text-[#111111]">
-              AI Engineer to AI Systems Architect
+              GenAI, Agentic AI &amp; Applied ML Systems
             </div>
             <p className="font-sans text-[13.5px] leading-[1.6] text-[#111111]/68">
               Deterministic multi-agent graphs, multimodal retrieval, and cost-efficient open-weight inference.
@@ -139,7 +154,7 @@ export const EditorialExperienceSection: React.FC = () => {
                 </div>
 
                 <div className="font-mono text-[11.5px] text-[#111111]/62 tabular-nums whitespace-nowrap">
-                  2026 – Present · Hyderabad, India
+                  Mar 2026 – Dec 2026 · Hyderabad, India
                 </div>
               </div>
 
@@ -222,6 +237,70 @@ export const EditorialExperienceSection: React.FC = () => {
               {/* Unboxed Stack Summary */}
               <div className="mt-6 pt-4 border-t border-[#111111]/10 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11.5px] text-[#111111]/68">
                 {CARD_02_TECH.map((tech, idx) => (
+                  <React.Fragment key={tech}>
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-[#111111]/25">
+                        ·
+                      </span>
+                    )}
+                    <span>{tech}</span>
+                  </React.Fragment>
+                ))}
+              </div>
+            </article>
+          </MotionReveal>
+
+          {/* ROLE 03 — Compact Earlier Role */}
+          <MotionReveal delay={0.1}>
+            <article className="relative rounded-2xl bg-[#FAF7F2] border border-[#111111]/12 p-6 sm:p-7 shadow-[0_14px_36px_-18px_rgba(17,17,17,0.1)] hover:border-[#D95D39]/45 transition-colors duration-200">
+              {/* Top Metadata Row */}
+              <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-[#111111]/10">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  <span className="font-sans font-bold text-xs tracking-[0.06em] uppercase text-[#D95D39]">
+                    Datapulse Infotech
+                  </span>
+                  <span aria-hidden="true" className="text-[#111111]/25">
+                    ·
+                  </span>
+                  <span className="font-serif-editorial italic text-[16px] text-[#111111]/80">
+                    Data Engineering &amp; Analytics
+                  </span>
+                </div>
+
+                <div className="font-mono text-[11.5px] text-[#111111]/62 tabular-nums whitespace-nowrap">
+                  Jul 2025 – Nov 2025
+                </div>
+              </div>
+
+              {/* Role Title */}
+              <h3 className="mt-4 font-sans font-bold text-[20px] text-[#111111] tracking-[-0.02em] leading-tight">
+                AI Data Engineer
+              </h3>
+
+              {/* Short Summary */}
+              <p className="mt-3 font-sans text-[14px] leading-[1.64] text-[#111111]/74">
+                Worked on data engineering and analytics workflows using PySpark and Databricks, with a focus on ETL pipelines, data processing, and reporting.
+              </p>
+
+              {/* 3 Clean Bullets */}
+              <ul className="mt-4 pt-4 border-t border-[#111111]/8 space-y-2">
+                {CARD_03_BULLETS.map((bullet) => (
+                  <li
+                    key={bullet}
+                    className="flex items-start gap-2.5 font-sans text-[13.5px] leading-[1.6] text-[#111111]/74"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.52em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#D95D39]/75"
+                    />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Unboxed Stack Summary */}
+              <div className="mt-5 pt-4 border-t border-[#111111]/10 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11.5px] text-[#111111]/68">
+                {CARD_03_TECH.map((tech, idx) => (
                   <React.Fragment key={tech}>
                     {idx > 0 && (
                       <span aria-hidden="true" className="text-[#111111]/25">

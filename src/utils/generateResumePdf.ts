@@ -129,7 +129,7 @@ export function downloadResumePdf(certifications: CertificationItem[] = []): voi
   // HEADER
   drawText('RANJITH JUNNU', MARGIN_X, cursorY, 'F2', 20, [0.07, 0.07, 0.07]);
   cursorY -= 15;
-  drawText('AI ENGINEER & SYSTEMS ARCHITECT · HYDERABAD, INDIA', MARGIN_X, cursorY, 'F2', 9.5, [0.85, 0.36, 0.22]);
+  drawText('AI ENGINEER | GENAI & AGENTIC AI SYSTEMS · HYDERABAD, INDIA', MARGIN_X, cursorY, 'F2', 9.2, [0.85, 0.36, 0.22]);
   cursorY -= 14;
   drawText(
     '+91 9949543964 | ranjithjunnu64@gmail.com | github.com/ranjithjunnu09 | linkedin.com/in/ranjith-junnu-71a800211',
@@ -165,7 +165,7 @@ export function downloadResumePdf(certifications: CertificationItem[] = []): voi
 
   // EXPERIENCE
   addSectionHeading('Work Experience');
-  addRoleHeader('AI Engineer - Petabytz Technologies Inc. (Oppora.ai)', 'Mar 2026 - Present | Hyderabad, India');
+  addRoleHeader('AI Engineer - Petabytz Technologies Inc. (Oppora.ai)', 'Mar 2026 - Dec 2026 | Hyderabad, India');
   addBullet(
     'Architected end-to-end multi-agent workflows and autonomous outreach pipelines for Oppora.ai covering lead discovery, scoring, personalized outreach, and reply handling.'
   );

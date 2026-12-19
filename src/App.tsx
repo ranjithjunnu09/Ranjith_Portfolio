@@ -54,11 +54,11 @@ import { downloadResumePdf } from './utils/generateResumePdf';
 
 const INQUIRY_TOPICS = [
   'AI / ML Engineer',
+  'GenAI Engineer',
+  'Forward Deployed (FDE)',
   'Software Engineer',
-  'Full-Stack Developer',
   'RAG & Agentic AI',
   'LLM Fine-Tuning',
-  'Product Consulting',
 ] as const;
 
 const CUSTOM_TOPIC_OPTION = 'Custom Work / Other';
@@ -66,16 +66,16 @@ const CUSTOM_TOPIC_OPTION = 'Custom Work / Other';
 const TOPIC_PLACEHOLDERS: Record<string, string> = {
   'AI / ML Engineer':
     'Share details on the AI/ML team, model or RAG stack, and role scope you are hiring for...',
+  'GenAI Engineer':
+    'Outline the LLM workflows, RAG/agent systems, evaluation setup, and GenAI role scope...',
+  'Forward Deployed (FDE)':
+    'Tell me about the customer-facing deployments, integration stack, and FDE role scope...',
   'Software Engineer':
     'Tell me about the engineering team, backend/systems stack, and Software Engineer role scope...',
-  'Full-Stack Developer':
-    'Describe the product stack (React, TypeScript, FastAPI/Node, databases) and role expectations...',
   'RAG & Agentic AI':
     'Share details on your document corpus, latency targets, retrieval accuracy, or multi-agent workflows...',
   'LLM Fine-Tuning':
     'Outline your target open-weight models, dataset scale, LoRA/QLoRA goals, and serving setup...',
-  'Product Consulting':
-    'Briefly describe your architecture goals, timeline, and what you are building...',
   [CUSTOM_TOPIC_OPTION]:
     'Describe your custom project, automation, MVP deliverables, timeline, or anything else you need built...',
 };
@@ -654,7 +654,7 @@ export default function App() {
                   transition={{ duration: 0.4, ease: EASE_EDITORIAL }}
                   className="mb-3 font-sans text-xs font-semibold tracking-[0.08em] uppercase text-[#D95D39]"
                 >
-                  AI Engineer &amp; Systems Architect
+                  AI Engineer | GenAI &amp; Agentic AI Systems
                 </motion.div>
 
                 <motion.h1
@@ -679,9 +679,9 @@ export default function App() {
                   transition={{ duration: 0.46, delay: 0.08, ease: EASE_EDITORIAL }}
                   className="mb-6 max-w-md font-sans text-[15px] sm:text-[15.5px] text-[#111111]/75 leading-[1.6]"
                 >
-                  I architect production RAG &amp; agentic systems that scale with{' '}
+                  I build RAG &amp; agentic systems designed to work{' '}
                   <span className="font-cursive font-semibold text-[23px] sm:text-[26px] leading-none text-[#111111] inline-block align-baseline">
-                    precision and reliability.
+                    beyond the demo.
                   </span>
                 </motion.p>
 
@@ -1168,7 +1168,7 @@ export default function App() {
                 </h2>
 
                 <p className="font-sans text-[15.5px] leading-[1.68] text-[#FAF7F2]/76 max-w-md">
-                  Hiring for an AI/ML Engineer, Software Engineer, or Full-Stack Developer role, or partnering on a production system? Let&apos;s connect.
+                  Hiring for an AI/ML Engineer, GenAI Engineer, Forward Deployed Engineer (FDE), or Software Engineer role? Let&apos;s connect.
                 </p>
 
                 {/* Structured Target Roles & Availability */}
@@ -1178,7 +1178,7 @@ export default function App() {
                       Open to roles
                     </span>
                     <p className="font-sans text-[14px] font-medium text-[#FAF7F2]/92 leading-snug">
-                      AI / ML Engineer · Software Engineer · Full-Stack Developer
+                      AI/ML Engineer · GenAI Engineer · Forward Deployed Engineer (FDE) · Software Engineer
                     </p>
                   </div>
                   <p className="font-sans text-[13px] text-[#FAF7F2]/62">
@@ -1528,7 +1528,7 @@ export default function App() {
             {/* Bottom Architectural Colophon Strip */}
             <footer className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 pt-5 border-t border-[#FAF7F2]/10 flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-[11px] text-[#FAF7F2]/60 text-center sm:text-left">
               <p>© 2026 Ranjith Junnu · All rights reserved</p>
-              <p>AI / ML Engineer · Software &amp; Full-Stack Developer</p>
+              <p>AI Engineer | GenAI &amp; Agentic AI Systems</p>
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

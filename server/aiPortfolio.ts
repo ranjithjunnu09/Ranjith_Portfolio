@@ -36,10 +36,10 @@ const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     id: 'profile-core',
     citationLabel: 'Profile • Overview',
     category: 'Profile',
-    title: 'Ranjith Junnu — AI Engineer & Systems Architect',
+    title: 'Ranjith Junnu — AI Engineer | GenAI & Agentic AI Systems',
     content:
-      'Ranjith Junnu is an AI Engineer based in Hyderabad, Telangana, India (open to AI Engineering and AI Systems Architect roles). He specializes in Generative AI, Agentic AI, Production RAG pipelines, LLM fine-tuning (LoRA, QLoRA, Unsloth), vLLM serving, FastAPI microservices, and automated DeepEval / LLM-as-a-Judge guardrails. Email: ranjithjunnu64@gmail.com. GitHub: @ranjithjunnu09 (18+ public AI repositories).',
-    tags: ['ranjith', 'junnu', 'hyderabad', 'ai engineer', 'architect', 'contact', 'email', 'github', 'hire', 'role'],
+      'Ranjith Junnu is an AI Engineer based in Hyderabad, Telangana, India (open to AI/ML Engineer, GenAI Engineer, Forward Deployed Engineer (FDE), and Software Engineer roles). He specializes in Generative AI, Agentic AI, Production RAG pipelines, LLM fine-tuning (LoRA, QLoRA, Unsloth), vLLM serving, FastAPI microservices, and automated DeepEval / LLM-as-a-Judge guardrails. Email: ranjithjunnu64@gmail.com. GitHub: @ranjithjunnu09 (18+ public AI repositories).',
+    tags: ['ranjith', 'junnu', 'hyderabad', 'ai engineer', 'genai', 'fde', 'forward deployed', 'software engineer', 'contact', 'email', 'github', 'hire', 'role'],
     actionType: 'resume',
     actionId: 'resume',
   },
@@ -47,7 +47,7 @@ const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     id: 'exp-petabytz',
     citationLabel: 'Experience • Petabytz (Oppora.ai)',
     category: 'Experience',
-    title: 'AI Engineer at Petabytz Technologies Inc. (Mar 2026 – Present)',
+    title: 'AI Engineer at Petabytz Technologies Inc. (Mar 2026 – Dec 2026)',
     content:
       'At Petabytz Technologies Inc., Ranjith contributes to Oppora.ai, a production Agentic AI-powered B2B sales automation platform using specialized AI agents for lead discovery, lead scoring, personalized outreach, reply handling, and automated sales workflows. He fine-tuned Qwen and Llama LLMs via LoRA/QLoRA, PEFT, and Unsloth; built hybrid RAG pipelines with Qdrant vector DB; integrated Model Context Protocol (MCP) and FastAPI microservices; and evaluated production readiness across 200+ test cases using DeepEval and LLM-as-a-Judge.',
     tags: ['petabytz', 'oppora', 'b2b', 'sales', 'agents', 'qwen', 'llama', 'lora', 'qlora', 'unsloth', 'qdrant', 'vllm', 'mcp', 'deepeval', 'fastapi', 'langgraph'],
