@@ -80,11 +80,47 @@ function createSmtpTransporter(smtpUser: string, smtpPass: string, smtpHost: str
 export async function handleContactStatus(_req: Request, res: Response) {
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
   if (resendApiKey) {
-    return res.json({
-      configured: true,
-      provider: 'resend',
-      verified: true,
-    });
+    try {
+      const checkRes = await fetch('https://api.resend.com/domains', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${resendApiKey}` },
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (checkRes.ok) {
+        return res.json({
+          configured: true,
+          provider: 'resend',
+          verified: true,
+          scope: 'full_access',
+        });
+      }
+
+      const bodyText = await checkRes.text();
+      if (checkRes.status === 401 && /restricted_api_key|only send emails/i.test(bodyText)) {
+        return res.json({
+          configured: true,
+          provider: 'resend',
+          verified: true,
+          scope: 'sending_only',
+        });
+      }
+
+      return res.json({
+        configured: true,
+        provider: 'resend',
+        verified: false,
+        reason: checkRes.status === 401 || checkRes.status === 403 ? 'auth_failed' : 'api_error',
+        httpStatus: checkRes.status,
+      });
+    } catch {
+      return res.json({
+        configured: true,
+        provider: 'resend',
+        verified: false,
+        reason: 'connection_failed',
+      });
+    }
   }
 
   const smtpUser = process.env.SMTP_USER?.trim();
@@ -191,6 +227,7 @@ export async function handleContactEmail(req: Request, res: Response) {
 
   // Provider 1: Resend API (when RESEND_API_KEY is configured)
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  let resendFailed = false;
   if (resendApiKey) {
     try {
       const fromAddress =
@@ -212,26 +249,20 @@ export async function handleContactEmail(req: Request, res: Response) {
         }),
       });
 
-      if (!resendRes.ok) {
-        const errBody = await resendRes.text();
-        console.error('Resend API delivery failed:', resendRes.status, errBody);
-        return res.status(502).json({
-          sent: false,
-          error: 'Email service rejected the delivery request.',
-        });
+      if (resendRes.ok) {
+        return res.json({ sent: true, provider: 'resend' });
       }
 
-      return res.json({ sent: true, provider: 'resend' });
+      const errBody = await resendRes.text();
+      console.error('Resend API delivery failed, trying backup:', resendRes.status, errBody);
+      resendFailed = true;
     } catch (err) {
-      console.error('Resend request failed:', err);
-      return res.status(502).json({
-        sent: false,
-        error: 'Unable to reach email delivery provider.',
-      });
+      console.error('Resend request failed, trying backup:', err);
+      resendFailed = true;
     }
   }
 
-  // Provider 2: Authenticated SMTP via Nodemailer (e.g., Gmail App Password)
+  // Provider 2: Authenticated SMTP via Nodemailer (automatic backup when configured)
   const smtpUser = process.env.SMTP_USER?.trim();
   const smtpPass = process.env.SMTP_PASS?.trim();
   if (smtpUser && smtpPass) {
@@ -249,12 +280,13 @@ export async function handleContactEmail(req: Request, res: Response) {
         html: safeHtml,
       });
 
-      return res.json({ sent: true, provider: 'smtp' });
+      return res.json({ sent: true, provider: 'smtp', fallbackUsed: resendFailed });
     } catch (err) {
       const errorCode = classifySmtpError(err);
       console.error('SMTP email delivery failed:', errorCode, err);
       return res.status(502).json({
         sent: false,
+        reason: 'provider_failed',
         errorCode,
         error:
           errorCode === 'auth_failed'
@@ -262,6 +294,14 @@ export async function handleContactEmail(req: Request, res: Response) {
             : 'SMTP server could not deliver the message.',
       });
     }
+  }
+
+  if (resendFailed) {
+    return res.status(502).json({
+      sent: false,
+      reason: 'provider_failed',
+      error: 'Email service could not deliver the message.',
+    });
   }
 
   // No server-side email credentials configured yet

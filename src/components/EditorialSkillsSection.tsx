@@ -66,7 +66,6 @@ interface SkillDomain {
   num: string;
   title: string;
   stage: Exclude<StageFilter, 'all'>;
-  stageLabel: string;
   skills: SkillEntry[];
 }
 
@@ -83,7 +82,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '01',
     title: 'Programming & Data',
     stage: 'models',
-    stageLabel: 'Models & Data',
     skills: [
       { name: 'Python', icon: Code2 },
       { name: 'SQL', icon: Database },
@@ -97,7 +95,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '02',
     title: 'AI / ML Foundations',
     stage: 'models',
-    stageLabel: 'Models & Data',
     skills: [
       { name: 'Machine Learning', icon: BrainCircuit },
       { name: 'Deep Learning', icon: Network },
@@ -111,7 +108,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '03',
     title: 'GenAI & LLM Engineering',
     stage: 'models',
-    stageLabel: 'Models & Data',
     skills: [
       { name: 'Prompt Engineering', icon: Terminal },
       { name: 'LoRA & QLoRA', icon: Sliders },
@@ -125,7 +121,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '04',
     title: 'Agentic AI & RAG',
     stage: 'agents',
-    stageLabel: 'Agents & RAG',
     skills: [
       { name: 'Agentic AI', icon: Workflow },
       { name: 'AI Agents', icon: Bot },
@@ -140,7 +135,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '05',
     title: 'Frameworks & Libraries',
     stage: 'agents',
-    stageLabel: 'Agents & RAG',
     skills: [
       { name: 'LangGraph', icon: GitFork },
       { name: 'LangChain', icon: Link2 },
@@ -157,7 +151,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '06',
     title: 'Backend, APIs & Vectors',
     stage: 'backend',
-    stageLabel: 'Backend & Cloud',
     skills: [
       { name: 'FastAPI', icon: Zap },
       { name: 'REST APIs', icon: Globe },
@@ -172,7 +165,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '07',
     title: 'Cloud & Developer Tools',
     stage: 'backend',
-    stageLabel: 'Backend & Cloud',
     skills: [
       { name: 'Microsoft Azure', icon: Cloud },
       { name: 'Docker', icon: Container },
@@ -184,7 +176,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '08',
     title: 'AI Evaluation & Controls',
     stage: 'eval',
-    stageLabel: 'Eval & Delivery',
     skills: [
       { name: 'DeepEval', icon: ShieldCheck },
       { name: 'LLM-as-a-Judge', icon: Scale },
@@ -199,7 +190,6 @@ const SKILL_DOMAINS: SkillDomain[] = [
     num: '09',
     title: 'Professional Skills',
     stage: 'eval',
-    stageLabel: 'Eval & Delivery',
     skills: [
       { name: 'Technical Docs', icon: FileText },
       { name: 'Stakeholder Alignment', icon: MessageSquare },
@@ -301,19 +291,13 @@ export const EditorialSkillsSection: React.FC = () => {
                 className="rounded-2xl bg-[#FAF7F2] border border-[#111111]/12 p-6 sm:p-7 flex flex-col transition-colors duration-200 hover:border-[#D95D39]/40"
               >
                 {/* Clean Unboxed Domain Header */}
-                <div className="flex items-baseline justify-between gap-3 pb-4 mb-4 border-b border-[#111111]/12">
-                  <div className="flex items-baseline gap-2.5 min-w-0">
-                    <span className="font-mono text-[11px] font-medium text-[#D95D39] tabular-nums shrink-0">
-                      {domain.num}
-                    </span>
-                    <h3 className="font-sans font-bold text-[15.5px] tracking-[-0.01em] text-[#111111] truncate">
-                      {domain.title}
-                    </h3>
-                  </div>
-
-                  <span className="font-mono text-[10.5px] text-[#111111]/45 tabular-nums shrink-0">
-                    {domain.stageLabel}
+                <div className="flex items-baseline gap-2.5 pb-4 mb-4 border-b border-[#111111]/12">
+                  <span className="font-mono text-[11px] font-medium text-[#D95D39] tabular-nums shrink-0">
+                    {domain.num}
                   </span>
+                  <h3 className="font-sans font-bold text-[15.5px] tracking-[-0.01em] text-[#111111]">
+                    {domain.title}
+                  </h3>
                 </div>
 
                 {/* Unboxed Typographic Capability List with Subtle Hairlines */}

@@ -47,6 +47,7 @@ import { ProjectModal } from './components/ProjectModal';
 import { BlogReaderModal } from './components/BlogReaderModal';
 import { ResumeModal } from './components/ResumeModal';
 import { MultiAgentStoryScene } from './components/MultiAgentStoryScene';
+import { ContactCompanionCameo } from './components/ContactCompanionCameo';
 import { XIcon } from './components/XIcon';
 import { EASE_EDITORIAL, SPRING_TAB, MotionReveal } from './components/MotionReveal';
 import { downloadResumePdf } from './utils/generateResumePdf';
@@ -192,6 +193,9 @@ export default function App() {
   const [copiedInquiry, setCopiedInquiry] = useState(false);
   const [selectedTopics, setSelectedTopics] = useState<string[]>(['AI / ML Engineer']);
   const [customTopic, setCustomTopic] = useState('');
+  const [cameoSignalPulse, setCameoSignalPulse] = useState(0);
+  const [cameoCelebrateNonce, setCameoCelebrateNonce] = useState(0);
+  const [contactFormFocused, setContactFormFocused] = useState(false);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -204,10 +208,15 @@ export default function App() {
     plainSummary: string;
   } | null>(null);
 
+  const pulseCameoSignal = () => {
+    setCameoSignalPulse((n) => n + 1);
+  };
+
   const toggleInquiryTopic = (topic: string) => {
     setSelectedTopics((prev) =>
       prev.includes(topic) ? prev.filter((item) => item !== topic) : [...prev, topic]
     );
+    pulseCameoSignal();
   };
 
   const isCustomTopicSelected = selectedTopics.includes(CUSTOM_TOPIC_OPTION);
@@ -412,9 +421,11 @@ export default function App() {
 
       if (apiRes.ok && apiData.sent === true) {
         nextStatus = 'sent';
-      } else if (apiRes.status === 502 && apiData.errorCode === 'auth_failed') {
-        nextStatus = 'auth_failed';
-      } else if (apiData.reason === 'not_configured') {
+      } else if (
+        apiData.reason === 'not_configured' ||
+        apiData.reason === 'provider_failed' ||
+        !apiRes.ok
+      ) {
         // Fallback to zero-key FormSubmit AJAX relay with a 4.5s wait cap so UI never hangs
         const fsController = new AbortController();
         const fsTimer = window.setTimeout(() => fsController.abort(), 4500);
@@ -469,6 +480,10 @@ export default function App() {
     setFormSubmitting(false);
     setFormState({ name: '', email: '', message: '' });
     setCustomTopic('');
+    setContactFormFocused(false);
+    if (nextStatus === 'sent' || nextStatus === 'submitted_queued') {
+      setCameoCelebrateNonce((n) => n + 1);
+    }
   };
 
   const handleCopyInquiry = async () => {
@@ -1242,7 +1257,15 @@ export default function App() {
               </div>
 
               {/* Right Column (7 Cols — Architectural Inquiry Console) */}
-              <div className="lg:col-span-7">
+              <div
+                className="lg:col-span-7"
+                onFocusCapture={() => setContactFormFocused(true)}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setContactFormFocused(false);
+                  }
+                }}
+              >
                 <div className="relative rounded-2xl bg-[#171717] border border-[#FAF7F2]/14 p-7 sm:p-8">
                   {formSubmitted ? (
                     <div className="py-10 px-4 text-center space-y-5">
@@ -1392,7 +1415,10 @@ export default function App() {
                               type="text"
                               maxLength={85}
                               value={customTopic}
-                              onChange={(e) => setCustomTopic(e.target.value)}
+                              onChange={(e) => {
+                                setCustomTopic(e.target.value);
+                                pulseCameoSignal();
+                              }}
                               aria-label="Custom work or topic"
                               placeholder="Specify custom work (e.g., AI workflow automation, MVP build, freelance sprint...)"
                               className="dark-autofill w-full bg-[#121212] border border-[#E59A38]/45 rounded-xl px-4 py-2.5 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/38 focus:border-[#E59A38] focus:ring-1 focus:ring-[#E59A38] outline-none transition-colors"
@@ -1411,9 +1437,10 @@ export default function App() {
                             required
                             maxLength={120}
                             value={formState.name}
-                            onChange={(e) =>
-                              setFormState({ ...formState, name: e.target.value })
-                            }
+                            onChange={(e) => {
+                              setFormState({ ...formState, name: e.target.value });
+                              pulseCameoSignal();
+                            }}
                             placeholder="Your name"
                             className="dark-autofill w-full bg-[#121212] border border-[#FAF7F2]/14 rounded-xl px-4 py-3 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/35 focus:border-[#E59A38] focus:ring-1 focus:ring-[#E59A38] outline-none transition-colors"
                           />
@@ -1427,9 +1454,10 @@ export default function App() {
                             required
                             maxLength={254}
                             value={formState.email}
-                            onChange={(e) =>
-                              setFormState({ ...formState, email: e.target.value })
-                            }
+                            onChange={(e) => {
+                              setFormState({ ...formState, email: e.target.value });
+                              pulseCameoSignal();
+                            }}
                             placeholder="you@company.com"
                             className="dark-autofill w-full bg-[#121212] border border-[#FAF7F2]/14 rounded-xl px-4 py-3 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/35 focus:border-[#E59A38] focus:ring-1 focus:ring-[#E59A38] outline-none transition-colors"
                           />
@@ -1445,9 +1473,10 @@ export default function App() {
                           required
                           maxLength={5000}
                           value={formState.message}
-                          onChange={(e) =>
-                            setFormState({ ...formState, message: e.target.value })
-                          }
+                          onChange={(e) => {
+                            setFormState({ ...formState, message: e.target.value });
+                            pulseCameoSignal();
+                          }}
                           placeholder={activeMessagePlaceholder}
                           className="w-full bg-[#121212] border border-[#FAF7F2]/14 rounded-xl px-4 py-3 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/35 focus:border-[#E59A38] focus:ring-1 focus:ring-[#E59A38] outline-none transition-colors resize-none"
                         />
@@ -1482,8 +1511,22 @@ export default function App() {
               </div>
             </div>
 
+            {/* Full-Width EVE Flight Runway Skimming Right Above the Footer Divider */}
+            <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 mt-6 -mb-1">
+              <ContactCompanionCameo
+                signalPulse={cameoSignalPulse}
+                celebrateNonce={cameoCelebrateNonce}
+                isFormFocused={contactFormFocused}
+                isSubmitting={formSubmitting}
+                isDelivered={
+                  formSubmitted &&
+                  (deliveryStatus === 'sent' || deliveryStatus === 'submitted_queued')
+                }
+              />
+            </div>
+
             {/* Bottom Architectural Colophon Strip */}
-            <footer className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 mt-20 pt-6 border-t border-[#FAF7F2]/10 flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-[11px] text-[#FAF7F2]/60 text-center sm:text-left">
+            <footer className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 pt-5 border-t border-[#FAF7F2]/10 flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-[11px] text-[#FAF7F2]/60 text-center sm:text-left">
               <p>© 2026 Ranjith Junnu · All rights reserved</p>
               <p>AI / ML Engineer · Software &amp; Full-Stack Developer</p>
               <button
