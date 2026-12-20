@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, RoundedBox } from '@react-three/drei';
 import { useReducedMotion } from 'motion/react';
@@ -16,6 +16,15 @@ export type BotAiState = 'idle' | 'retrieving' | 'streaming' | 'matched';
 const FIREFLY_COUNT = 12;
 const SPARKLE_COUNT = 10;
 const ENERGY_BURST_COUNT = 16;
+
+const BOT_ANIMATION_LABELS = [
+  'Jump & Wave',
+  '360° Spin',
+  'Voice Mode',
+  'Crystal Sync',
+  'Peek-a-Boo',
+  'Zero-G Float',
+] as const;
 
 // Module-scope reusable math helpers (zero GC allocations inside useFrame)
 const _dummy = new THREE.Object3D();
@@ -79,6 +88,8 @@ interface BotSceneProps {
   reducedMotion: boolean;
   isSoftwareGl: boolean;
   aiState: BotAiState;
+  triggerActionRef?: React.MutableRefObject<(() => void) | null>;
+  onAnimationPlay?: (stepIndex: number, label: string) => void;
 }
 
 const MuseCompanionModel: React.FC<BotSceneProps> = ({
@@ -92,6 +103,8 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
   reducedMotion,
   isSoftwareGl,
   aiState,
+  triggerActionRef,
+  onAnimationPlay,
 }) => {
   const botFloatRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
@@ -445,10 +458,7 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
     }
   }, [fireflyParams, sparkleParams, energyBurstParams]);
 
-  const handleBotClick = (e: { stopPropagation: () => void }) => {
-    e.stopPropagation();
-    if (suppressClickRef.current) return;
-
+  const triggerBotAnimation = useCallback(() => {
     const step = clickMoodCycleRef.current % 6;
     clickMoodCycleRef.current += 1;
 
@@ -497,6 +507,22 @@ const MuseCompanionModel: React.FC<BotSceneProps> = ({
       shockwaveRef.current = 0.65;
       triggerExpression('starry', 1850);
     }
+
+    onAnimationPlay?.(step, BOT_ANIMATION_LABELS[step]);
+  }, [onAnimationPlay, triggerExpression]);
+
+  useEffect(() => {
+    if (!triggerActionRef) return;
+    triggerActionRef.current = triggerBotAnimation;
+    return () => {
+      triggerActionRef.current = null;
+    };
+  }, [triggerActionRef, triggerBotAnimation]);
+
+  const handleBotClick = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    if (suppressClickRef.current) return;
+    triggerBotAnimation();
   };
 
   const handleCubeClick = (e: { stopPropagation: () => void }) => {
@@ -2202,9 +2228,37 @@ export const MultiAgentStoryScene: React.FC<MultiAgentStorySceneProps> = ({
     typeof performance !== 'undefined' ? performance.now() : 0
   );
 
+  const botTriggerRef = useRef<(() => void) | null>(null);
+  const labelResetTimerRef = useRef<number | null>(null);
+
   const [isDraggingState, setIsDraggingState] = useState(false);
   const [webglReady, setWebglReady] = useState(true);
   const [isSoftwareGl, setIsSoftwareGl] = useState(false);
+  const [activeAnim, setActiveAnim] = useState<{ step: number; label: string } | null>(null);
+
+  const handleAnimationPlay = useCallback((stepIndex: number, label: string) => {
+    setActiveAnim({ step: stepIndex, label });
+    if (labelResetTimerRef.current !== null) {
+      window.clearTimeout(labelResetTimerRef.current);
+    }
+    labelResetTimerRef.current = window.setTimeout(() => {
+      setActiveAnim(null);
+      labelResetTimerRef.current = null;
+    }, 2300);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (labelResetTimerRef.current !== null) {
+        window.clearTimeout(labelResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleTapButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    botTriggerRef.current?.();
+  };
 
   useEffect(() => {
     try {
@@ -2328,52 +2382,75 @@ export const MultiAgentStoryScene: React.FC<MultiAgentStorySceneProps> = ({
   };
 
   return (
-    <div
-      ref={stageRef}
-      onPointerDown={handleStagePointerDown}
-      className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[400px] xl:max-w-[430px] aspect-[10/11] mx-auto select-none touch-pan-y cursor-grab active:cursor-grabbing"
-      aria-label={liveStatusText || 'Interactive 3D WebGL Muse AI companion bot'}
-    >
-      {webglReady ? (
-        <Canvas
-          dpr={isSoftwareGl ? 1 : [1, 2]}
-          camera={{ position: [0, 0.16, 4.65], fov: 36 }}
-          gl={{
-            alpha: true,
-            antialias: !isSoftwareGl,
-            powerPreference: 'high-performance',
-          }}
-          onCreated={({ gl }) => {
-            gl.toneMapping = THREE.ACESFilmicToneMapping;
-            gl.toneMappingExposure = 0.98;
-          }}
-          className="w-full h-full"
-        >
-          {/* Gallery Studio 3-Point Rig + Warm Shoulder & Helmet Rim Halo */}
-          <hemisphereLight args={['#FFFDF9', '#DFD3C0', 0.45]} />
-          <directionalLight position={[4.2, 6.2, 5.2]} intensity={1.15} color="#FFF9EE" />
-          <directionalLight position={[-3.8, 3.2, -3.8]} intensity={1.35} color="#FF8A5B" />
-          <directionalLight position={[3.8, 3.5, -3.6]} intensity={1.15} color="#FFD07B" />
-          <directionalLight position={[0, -2.5, 3.2]} intensity={0.32} color="#F7EFE2" />
+    <div className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[400px] xl:max-w-[430px] mx-auto flex flex-col items-center">
+      <div
+        ref={stageRef}
+        onPointerDown={handleStagePointerDown}
+        className="relative w-full aspect-[10/11] select-none touch-pan-y cursor-grab active:cursor-grabbing"
+        aria-label={liveStatusText || 'Interactive 3D WebGL Muse AI companion bot'}
+      >
+        {webglReady ? (
+          <Canvas
+            dpr={isSoftwareGl ? 1 : [1, 2]}
+            camera={{ position: [0, 0.16, 4.65], fov: 36 }}
+            gl={{
+              alpha: true,
+              antialias: !isSoftwareGl,
+              powerPreference: 'high-performance',
+            }}
+            onCreated={({ gl }) => {
+              gl.toneMapping = THREE.ACESFilmicToneMapping;
+              gl.toneMappingExposure = 0.98;
+            }}
+            className="w-full h-full"
+          >
+            {/* Gallery Studio 3-Point Rig + Warm Shoulder & Helmet Rim Halo */}
+            <hemisphereLight args={['#FFFDF9', '#DFD3C0', 0.45]} />
+            <directionalLight position={[4.2, 6.2, 5.2]} intensity={1.15} color="#FFF9EE" />
+            <directionalLight position={[-3.8, 3.2, -3.8]} intensity={1.35} color="#FF8A5B" />
+            <directionalLight position={[3.8, 3.5, -3.6]} intensity={1.15} color="#FFD07B" />
+            <directionalLight position={[0, -2.5, 3.2]} intensity={0.32} color="#F7EFE2" />
 
-          <ProceduralStudioEnvironment />
+            <ProceduralStudioEnvironment />
 
-          <MuseCompanionModel
-            pointerRef={pointerRef}
-            stageProximityRef={stageProximityRef}
-            dragTargetYawRef={dragTargetYawRef}
-            isDraggingRef={isDraggingRef}
-            lastPointerMoveTimeRef={lastPointerMoveTimeRef}
-            suppressClickRef={suppressClickRef}
-            isDraggingState={isDraggingState}
-            reducedMotion={prefersReducedMotion}
-            isSoftwareGl={isSoftwareGl}
-            aiState={aiState}
-          />
-        </Canvas>
-      ) : (
-        <div className="w-full h-full flex items-center justify-center rounded-3xl border border-[#111111]/10 bg-[#EDE7DC]/70 text-xs font-mono text-[#111111]/60">
-          3D Stage requires WebGL
+            <MuseCompanionModel
+              pointerRef={pointerRef}
+              stageProximityRef={stageProximityRef}
+              dragTargetYawRef={dragTargetYawRef}
+              isDraggingRef={isDraggingRef}
+              lastPointerMoveTimeRef={lastPointerMoveTimeRef}
+              suppressClickRef={suppressClickRef}
+              isDraggingState={isDraggingState}
+              reducedMotion={prefersReducedMotion}
+              isSoftwareGl={isSoftwareGl}
+              aiState={aiState}
+              triggerActionRef={botTriggerRef}
+              onAnimationPlay={handleAnimationPlay}
+            />
+          </Canvas>
+        ) : (
+          <div className="w-full h-full flex items-center justify-center rounded-3xl border border-[#111111]/10 bg-[#EDE7DC]/70 text-xs font-mono text-[#111111]/60">
+            3D Stage requires WebGL
+          </div>
+        )}
+      </div>
+
+      {webglReady && (
+        <div className="mt-2 sm:mt-2.5 flex justify-center select-none">
+          <button
+            type="button"
+            id="hero-bot-tap-btn"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={handleTapButtonClick}
+            aria-label="Tap AI bot to play an animation"
+            className={`font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] cursor-pointer transition-colors duration-200 underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39]/45 rounded-sm whitespace-nowrap ${
+              activeAnim
+                ? 'text-[#D95D39] decoration-[#D95D39]/55'
+                : 'text-[#111111]/50 decoration-[#111111]/22 hover:text-[#D95D39] hover:decoration-[#D95D39]/60'
+            }`}
+          >
+            {activeAnim ? activeAnim.label : 'Tap'}
+          </button>
         </div>
       )}
     </div>
